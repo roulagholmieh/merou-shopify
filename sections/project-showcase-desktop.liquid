@@ -1,0 +1,783 @@
+{% comment %}
+  Project Showcase — Desktop Only
+  ================================
+  50/50 split at 100vh. Hidden on mobile.
+  Left: image from section setting (fallback: metafield)
+  Right: product media carousel (images + videos with autoplay & controls)
+{% endcomment %}
+
+{%- liquid
+  assign selected_product = product
+  assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media
+
+  assign sorted_media = '' | split: ','
+  if selected_variant_media
+    assign sorted_media = sorted_media | concat: selected_product.media | where: 'id', selected_variant_media.id
+    for media in selected_product.media
+      if media.id != selected_variant_media.id
+        assign found_media = selected_product.media | where: 'id', media.id
+        assign sorted_media = sorted_media | concat: found_media
+      endif
+    endfor
+  else
+    assign sorted_media = selected_product.media
+  endif
+
+  assign media_count = sorted_media.size
+  assign has_multiple_media = false
+  if media_count > 1
+    assign has_multiple_media = true
+  endif
+
+  if section.settings.project_image != blank
+    assign project_image = section.settings.project_image
+  else
+    assign project_image = product.metafields.custom.project_image.value
+  endif
+
+  assign media_border_radius = section.settings.media_border_radius
+  assign show_arrows = section.settings.show_arrows
+  assign show_pagination = section.settings.show_pagination
+-%}
+
+<style>
+  /* Must be before the section markup so Safari applies these before first paint */
+  .section-project-showcase-desktop {
+    overflow: hidden !important;
+    max-width: 100% !important;
+  }
+  #ProjectShowcase-{{ section.id }} {
+    overflow: hidden !important;
+    max-width: 100% !important;
+  }
+  #ProjectShowcase-{{ section.id }} .product-media__image {
+    border-radius: 15px;
+  }
+  #ProjectShowcase-{{ section.id }} slideshow-container {
+    container-type: normal !important;
+  }
+  #ProjectShowcase-{{ section.id }} slideshow-slide {
+    --slide-width: 100% !important;
+    width: 100% !important;
+  }
+  #ProjectShowcase-{{ section.id }} .product-media-container {
+    --slide-width: 100% !important;
+    width: 100% !important;
+  }
+  #ProjectShowcase-{{ section.id }} slideshow-slides {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  #ProjectShowcase-{{ section.id }} slideshow-slides::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    -webkit-appearance: none !important;
+  }
+</style>
+
+<div
+  id="ProjectShowcase-{{ section.id }}"
+  class="project-showcase-desktop color-{{ section.settings.color_scheme }}"
+  style="--media-radius: {{ media_border_radius }}px;"
+>
+  {%- comment -%} LEFT: Image {%- endcomment -%}
+  <div class="project-showcase-desktop__image">
+    {%- if project_image != blank -%}
+      {{
+        project_image
+        | image_url: width: 3840
+        | image_tag:
+          widths: '750, 1100, 1500, 1920, 2560, 3840',
+          sizes: '50vw',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'project-showcase-desktop__image-img',
+          alt: product.title
+      }}
+    {%- else -%}
+      {{ 'image' | placeholder_svg_tag: 'project-showcase-desktop__placeholder' }}
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} RIGHT: Carousel {%- endcomment -%}
+  <div class="project-showcase-desktop__carousel">
+    {%- if sorted_media.size > 0 -%}
+      <media-gallery
+        class="project-showcase-gallery media-gallery--carousel"
+        data-presentation="carousel"
+        style="--thumbnail-width: 64px; --media-radius: {{ media_border_radius }}px; --image-gap: 0px;"
+      >
+        {% capture slides %}
+          {% for media in sorted_media %}
+            {% capture children %}
+              {%- if media.media_type == 'video' or media.media_type == 'external_video' -%}
+                {%- comment -%} VIDEO SLIDE {%- endcomment -%}
+                <div class="product-media product-media--video" data-media-id="{{ media.id }}" data-media-type="video">
+                  <div class="project-showcase-video-wrapper">
+                    {%- if media.media_type == 'video' -%}
+                      {{ media | video_tag:
+                        class: 'project-showcase-video',
+                        autoplay: false,
+                        muted: true,
+                        loop: false,
+                        playsinline: true,
+                        controls: false
+                      }}
+                    {%- elsif media.media_type == 'external_video' -%}
+                      {%- if media.host == 'youtube' -%}
+                        <iframe
+                          class="project-showcase-video project-showcase-video--external"
+                          src="https://www.youtube.com/embed/{{ media.external_id }}?autoplay=0&mute=1&loop=0&controls=0&playsinline=1&enablejsapi=1"
+                          allow="autoplay; encrypted-media"
+                          allowfullscreen
+                          frameborder="0"
+                        ></iframe>
+                      {%- elsif media.host == 'vimeo' -%}
+                        <iframe
+                          class="project-showcase-video project-showcase-video--external"
+                          src="https://player.vimeo.com/video/{{ media.external_id }}?autoplay=0&muted=1&loop=0&controls=0&playsinline=1"
+                          allow="autoplay; encrypted-media"
+                          allowfullscreen
+                          frameborder="0"
+                        ></iframe>
+                      {%- endif -%}
+                    {%- endif -%}
+                  </div>
+                  {%- comment -%} Video controls moved to carousel bottom bar {%- endcomment -%}
+                </div>
+
+              {%- else -%}
+                {%- comment -%} IMAGE SLIDE (no controls) {%- endcomment -%}
+                <div class="product-media" style="--ratio: {{ media.aspect_ratio }}" data-media-id="{{ media.id }}" data-media-type="image">
+                  {%- liquid
+                    assign fetch_priority = 'auto'
+                    if forloop.first
+                      assign fetch_priority = 'high'
+                    endif
+                  -%}
+                  {{
+                    media.preview_image
+                    | image_url: width: 3840
+                    | image_tag:
+                      widths: '240, 352, 832, 1200, 1600, 1920, 2560, 3840',
+                      alt: media.alt,
+                      sizes: '50vw',
+                      loading: 'lazy',
+                      class: 'product-media__image',
+                      fetchpriority: fetch_priority
+                  }}
+                </div>
+              {%- endif -%}
+            {% endcapture %}
+
+            {% capture class %}
+              product-media-container product-media-container--{{ media.media_type }}
+            {% endcapture %}
+
+            {% render 'slideshow-slide',
+              index: forloop.index0,
+              children: children,
+              class: class,
+              media_fit: 'contain'
+            %}
+          {% endfor %}
+        {% endcapture %}
+
+        {% capture controls %}
+          {% if has_multiple_media and show_pagination %}
+            {%- render 'slideshow-controls',
+              style: section.settings.pagination_style,
+              item_count: media_count,
+              thumbnails: sorted_media,
+              controls_on_media: true,
+              pagination_position: 'right',
+              aspect_ratio: 'adapt'
+            -%}
+          {% endif %}
+        {% endcapture %}
+
+        {% capture slideshow_arrows %}
+          {% if has_multiple_media and show_arrows %}
+            {% render 'slideshow-arrows', icon_style: section.settings.arrow_style %}
+          {% endif %}
+        {% endcapture %}
+
+        {% render 'slideshow',
+          ref: 'slideshow',
+          slides: slides,
+          slide_count: media_count,
+          slideshow_arrows: slideshow_arrows,
+          arrows_position: 'center',
+          controls: controls
+        %}
+      </media-gallery>
+
+      {%- comment -%} Video controls — shown only when a video slide is active {%- endcomment -%}
+      <div class="project-showcase-video-controls" data-video-controls style="display: none;">
+        <button type="button" class="project-showcase-video-btn project-showcase-video-btn--play" data-video-play aria-label="Play video">
+          Play
+          <svg class="project-showcase-video-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/></svg>
+        </button>
+        <button type="button" class="project-showcase-video-btn project-showcase-video-btn--pause" data-video-pause aria-label="Pause video" style="display: none;">
+          Pause
+          <svg class="project-showcase-video-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="10" x2="10" y1="15" y2="9"/><line x1="14" x2="14" y1="15" y2="9"/></svg>
+        </button>
+        <button type="button" class="project-showcase-video-btn project-showcase-video-btn--replay" data-video-replay aria-label="Replay video" style="display: none;">
+          Replay
+          <svg class="project-showcase-video-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </div>
+
+    {%- else -%}
+      <div class="project-showcase-desktop__placeholder-gallery">
+        {{ 'product-apparel-1' | placeholder_svg_tag: 'project-showcase-desktop__placeholder' }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const showcase = document.getElementById('ProjectShowcase-{{ section.id }}');
+    if (!showcase) return;
+
+    const carousel = showcase.querySelector('.project-showcase-desktop__carousel');
+    if (!carousel) return;
+
+    const controlsEl = carousel.querySelector('[data-video-controls]');
+    if (!controlsEl) return;
+
+    const playBtn = controlsEl.querySelector('[data-video-play]');
+    const pauseBtn = controlsEl.querySelector('[data-video-pause]');
+    const replayBtn = controlsEl.querySelector('[data-video-replay]');
+
+    var currentVideo = null;
+
+    function showState(state) {
+      playBtn.style.display = state === 'play' ? '' : 'none';
+      pauseBtn.style.display = state === 'pause' ? '' : 'none';
+      replayBtn.style.display = state === 'replay' ? '' : 'none';
+    }
+
+    function showControls(show) {
+      controlsEl.style.display = show ? '' : 'none';
+    }
+
+    function bindVideo(video) {
+      if (currentVideo === video) return;
+      // Unbind previous
+      if (currentVideo) {
+        currentVideo.removeEventListener('play', onPlay);
+        currentVideo.removeEventListener('pause', onPause);
+        currentVideo.removeEventListener('ended', onEnded);
+      }
+      currentVideo = video;
+      if (!video) {
+        showControls(false);
+        return;
+      }
+      showControls(true);
+      video.addEventListener('play', onPlay);
+      video.addEventListener('pause', onPause);
+      video.addEventListener('ended', onEnded);
+
+      // Set initial state
+      if (video.ended) {
+        showState('replay');
+      } else if (video.paused) {
+        showState('play');
+      } else {
+        showState('pause');
+      }
+    }
+
+    function onPlay() { showState('pause'); }
+    function onPause() { if (!currentVideo.ended) showState('play'); }
+    function onEnded() { showState('replay'); }
+
+    playBtn.addEventListener('click', function () {
+      if (currentVideo) currentVideo.play();
+    });
+    pauseBtn.addEventListener('click', function () {
+      if (currentVideo) currentVideo.pause();
+    });
+    replayBtn.addEventListener('click', function () {
+      if (currentVideo) {
+        currentVideo.currentTime = 0;
+        currentVideo.play();
+      }
+    });
+
+    // Click on video wrapper toggles play/pause
+    carousel.addEventListener('click', function (e) {
+      var wrapper = e.target.closest('.project-showcase-video-wrapper');
+      if (!wrapper || !currentVideo) return;
+      if (currentVideo.ended) {
+        currentVideo.currentTime = 0;
+        currentVideo.play();
+      } else if (currentVideo.paused) {
+        currentVideo.play();
+      } else {
+        currentVideo.pause();
+      }
+    });
+
+    function getActiveVideo() {
+      // Try various active slide selectors
+      var selectors = [
+        '[aria-hidden="false"] .product-media--video video.project-showcase-video',
+        '.is-active .product-media--video video.project-showcase-video'
+      ];
+      for (var i = 0; i < selectors.length; i++) {
+        var v = carousel.querySelector(selectors[i]);
+        if (v) return v;
+      }
+      // On first load, active attributes may not be set yet — use first slide only
+      var firstSlide = carousel.querySelector('slideshow-slide:first-child, .slideshow-slide:first-child');
+      if (firstSlide) return firstSlide.querySelector('video.project-showcase-video');
+      return null;
+    }
+
+    function updateActiveSlide() {
+      // Pause all videos
+      var allVideos = carousel.querySelectorAll('video.project-showcase-video');
+      allVideos.forEach(function (v) { v.pause(); });
+
+      var activeVideo = getActiveVideo();
+      if (activeVideo) {
+        bindVideo(activeVideo);
+        // Reset to beginning and play when slide becomes active
+        activeVideo.currentTime = 0;
+        activeVideo.play().catch(function () {});
+      } else {
+        bindVideo(null);
+      }
+    }
+
+    // Initialize — only autoplay if the first slide is a video
+    var firstVideo = getActiveVideo();
+    if (firstVideo) {
+      bindVideo(firstVideo);
+      firstVideo.currentTime = 0;
+      firstVideo.play().catch(function () {});
+    }
+
+    // Listen for slide changes
+    var gallery = carousel.querySelector('media-gallery');
+    if (gallery) {
+      gallery.addEventListener('slidechange', function () {
+        setTimeout(updateActiveSlide, 100);
+      });
+    }
+
+    // IntersectionObserver for scroll-based visibility
+    var videoSlides = carousel.querySelectorAll('.product-media--video');
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        var video = entry.target.querySelector('video.project-showcase-video');
+        if (!video) return;
+        if (entry.isIntersecting) {
+          bindVideo(video);
+          video.currentTime = 0;
+          video.play().catch(function () {});
+        } else {
+          video.pause();
+          if (currentVideo === video) bindVideo(null);
+        }
+      });
+    }, {
+      root: carousel.querySelector('slideshow-slides') || carousel,
+      threshold: 0.5
+    });
+
+    videoSlides.forEach(function (slide) {
+      observer.observe(slide);
+    });
+
+    // Reveal videos once metadata is loaded (prevents size-jump flash in Chrome)
+    var allVids = carousel.querySelectorAll('video.project-showcase-video');
+    allVids.forEach(function (v) {
+      if (v.readyState >= 1) {
+        v.classList.add('is-ready');
+      } else {
+        v.addEventListener('loadedmetadata', function () {
+          v.classList.add('is-ready');
+        }, { once: true });
+      }
+    });
+
+    // Keyboard arrow navigation — works without clicking into the slideshow first.
+    // The theme's slideshow-component web component uses on:click="/previous" and on:click="/next"
+    // which are handled by its internal routing. We call the component's methods directly.
+    var slideshowComponent = carousel.querySelector('slideshow-component');
+    var isInView = false;
+
+    if (slideshowComponent) {
+      var viewObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          isInView = entry.isIntersecting;
+        });
+      }, { threshold: 0.3 });
+      viewObserver.observe(showcase);
+
+      document.addEventListener('keydown', function (e) {
+        if (!isInView) return;
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+
+        // Try calling the component's methods directly
+        var method = e.key === 'ArrowRight' ? 'next' : 'previous';
+        if (typeof slideshowComponent[method] === 'function') {
+          slideshowComponent[method]();
+          return;
+        }
+
+        // Fallback: dispatch a custom event matching the on:click pattern
+        var btn = carousel.querySelector('.slideshow-control--' + (e.key === 'ArrowRight' ? 'next' : 'previous'));
+        if (btn) {
+          btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        }
+      });
+    }
+  });
+</script>
+
+{% stylesheet %}
+  /* Hidden on mobile */
+  .project-showcase-desktop {
+    display: none;
+  }
+
+  @media screen and (min-width: 750px) {
+    .project-showcase-desktop {
+      display: flex;
+      flex-direction: row;
+      height: 100vh;
+      min-height: 500px;
+      width: 100%;
+      overflow: hidden;
+    }
+  }
+
+  /* LEFT: Image */
+  .project-showcase-desktop__image {
+    position: relative;
+    overflow: hidden;
+    width: 50%;
+    height: 100%;
+    flex: 0 0 50%;
+    background-color: var(--color-background);
+  }
+
+  .project-showcase-desktop__image-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+  }
+
+  /* RIGHT: Carousel */
+  .project-showcase-desktop__carousel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    width: 50%;
+    height: 100%;
+    flex: 0 0 50%;
+    background-color: var(--color-background);
+  }
+
+  /*
+   * Gallery internals — override theme base styles that cause Safari blowout.
+   *
+   * ROOT CAUSE: The theme's base.css sets:
+   *   - slideshow-container { container-type: inline-size }
+   *   - slideshow-slide { width: var(--slide-width, 100%) }
+   *   - .product-media-container { --slide-width: round(up, 100%, 1px) }
+   *
+   * Safari resolves the round() / 100% against the wrong containing block
+   * when container-type: inline-size is set, causing slides to expand to
+   * full viewport width instead of staying within the 50vw column.
+   *
+   * Fix: Reset container-type and force explicit widths with !important
+   * on slides and their containers to override the base theme cascade.
+   */
+  .project-showcase-gallery {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .project-showcase-gallery slideshow-component {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .project-showcase-gallery slideshow-container {
+    background-color: transparent;
+  }
+
+  .project-showcase-gallery slideshow-slides {
+    align-items: center;
+    max-width: 100%;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .project-showcase-gallery slideshow-slides::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .project-showcase-gallery slideshow-slide {
+    --slide-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .project-showcase-gallery .product-media-container {
+    --slide-width: 100% !important;
+    width: 100% !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: auto;
+    max-height: none;
+    overflow: hidden;
+    height: 100vh;
+    padding: 40px;
+  }
+
+  /* IMAGE MEDIA */
+  .project-showcase-gallery .product-media:not(.product-media--video) {
+    aspect-ratio: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .project-showcase-gallery .product-media__image {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 120px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    object-position: center center;
+    border-radius: var(--media-radius, 0);
+  }
+
+  /* VIDEO MEDIA */
+  .project-showcase-gallery .product-media--video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    gap: 0;
+  }
+
+  .project-showcase-video-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .project-showcase-gallery .project-showcase-video {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 160px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 15px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .project-showcase-gallery .project-showcase-video.is-ready {
+    opacity: 1;
+  }
+
+  .project-showcase-video--external {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: calc(100vh - 160px);
+    border-radius: 15px;
+  }
+
+  /* Video controls — bottom left of carousel */
+  .project-showcase-desktop__carousel > .project-showcase-video-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: 20px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    min-height: var(--minimum-touch-target, 44px);
+    color: var(--color-foreground);
+  }
+
+  /* Pagination — nudge in from the edge */
+  .project-showcase-gallery slideshow-controls[controls-on-media] {
+    padding-right: 20px;
+    padding-bottom: 20px;
+  }
+
+  .project-showcase-video-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    color: var(--color-foreground, currentColor);
+    text-decoration: none;
+  }
+
+  .project-showcase-video-btn:hover {
+    opacity: 1;
+  }
+
+  .project-showcase-video-btn svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Arrows */
+  .project-showcase-gallery slideshow-arrows {
+    mix-blend-mode: difference;
+  }
+
+  .project-showcase-gallery slideshow-arrows .slideshow-control {
+    opacity: 1;
+    padding-inline: 0 var(--padding-md);
+    color: var(--color-white);
+  }
+
+  /* Placeholders */
+  .project-showcase-desktop__placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .project-showcase-desktop__placeholder-gallery {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+  }
+{% endstylesheet %}
+
+
+
+{% schema %}
+{
+  "name": "Project Showcase",
+  "tag": "section",
+  "class": "section-project-showcase-desktop",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "project_image",
+      "label": "Project image (left side)",
+      "info": "If empty, falls back to product metafield custom.project_image"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "range",
+      "id": "media_border_radius",
+      "label": "Image border radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show arrows",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "arrow_style",
+      "label": "Arrow style",
+      "options": [
+        { "value": "arrow", "label": "Arrows" },
+        { "value": "chevron", "label": "Chevrons" },
+        { "value": "arrows_large", "label": "Large arrows" },
+        { "value": "chevron_large", "label": "Large chevrons" }
+      ],
+      "default": "arrow"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "Show pagination",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "pagination_style",
+      "label": "Pagination style",
+      "options": [
+        { "value": "dots", "label": "Dots" },
+        { "value": "counter", "label": "Counter" }
+      ],
+      "default": "dots"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Project Showcase"
+    }
+  ],
+  "templates": ["product"]
+}
+{% endschema %}

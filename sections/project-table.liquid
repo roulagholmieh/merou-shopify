@@ -1,0 +1,616 @@
+{% comment %}
+  Project Table Section
+  A clean, minimal project portfolio display with client, year, and services columns.
+  Features: Full-width hover effect, depth descent sound, keyboard accessible.
+{% endcomment %}
+
+{% comment %} {{ 'section-project-table.css' | asset_url | stylesheet_tag }} {% endcomment %}
+
+
+<style>
+  /* Scoped to section ID to prevent any Ritual theme override */
+  #ProjectTable-{{ section.id }} {
+    width: 100%;
+    background-color: var(--bg-color);
+    padding: var(--section-padding-top) 0 var(--section-padding-bottom);
+    overflow-x: hidden;
+    grid-column: 1 / -1 !important;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__container {
+    max-width: 100%;
+    padding-left: var(--horizontal-padding);
+    padding-right: var(--horizontal-padding);
+  }
+
+  /* Header */
+  #ProjectTable-{{ section.id }} .project-table__header-wrap {
+    margin-bottom: 10px;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__header {
+    display: grid;
+    grid-template-columns: var(--col1-width) var(--col2-width) var(--col3-width);
+    gap: 20px;
+    padding: 5px 0;
+    color: var(--header-color);
+    font-size: var(--header-font-size);
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__header-cell {
+    text-align: left;
+  }
+
+  /* Rows */
+  #ProjectTable-{{ section.id }} .project-table__row-wrap {
+    position: relative;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__row-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    background-color: transparent;
+    transition: background-color var(--transition-speed) ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__row-wrap:hover::before,
+  #ProjectTable-{{ section.id }} .project-table__row-wrap:focus-within::before {
+    background-color: var(--hover-bg);
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__row {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: var(--col1-width) var(--col2-width) var(--col3-width);
+    gap: 20px;
+    padding: var(--row-padding) 0;
+    color: var(--text-color);
+    font-size: var(--font-size);
+    text-decoration: none;
+    transition: color var(--transition-speed) ease;
+    cursor: pointer;
+    outline: none;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__row:hover,
+  #ProjectTable-{{ section.id }} .project-table__row:focus {
+    color: var(--hover-text);
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__row:focus-visible {
+    outline: 2px solid var(--hover-text);
+    outline-offset: 4px;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__cell {
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  #ProjectTable-{{ section.id }} .project-table__empty {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-color);
+    opacity: 0.6;
+  }
+
+  /* Mobile */
+  @media screen and (max-width: 749px) {
+    #ProjectTable-{{ section.id }} .project-table__container {
+      padding-left: var(--horizontal-padding-mobile);
+      padding-right: var(--horizontal-padding-mobile);
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__header {
+      grid-template-columns: 1fr auto;
+      font-size: calc(var(--header-font-size) - 2px);
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__header-cell:nth-child(2) {
+      text-align: right;
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__header-cell--services {
+      display: none;
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__row {
+      grid-template-columns: 1fr auto;
+      padding: var(--mobile-row-padding) 0;
+      font-size: var(--mobile-font-size);
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__cell--year {
+      text-align: right;
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__cell--services {
+      display: none;
+    }
+
+  }
+
+  /* Touch devices: disable hover, but allow JS-driven tap flash */
+  @media (hover: none) {
+    #ProjectTable-{{ section.id }} .project-table__row-wrap:hover::before,
+    #ProjectTable-{{ section.id }} .project-table__row-wrap:focus-within::before {
+      background-color: transparent;
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__row:hover,
+    #ProjectTable-{{ section.id }} .project-table__row:focus {
+      color: var(--text-color);
+    }
+
+    /* Tap active state */
+    #ProjectTable-{{ section.id }} .project-table__row-wrap.is-tapped::before {
+      background-color: var(--hover-bg);
+    }
+
+    #ProjectTable-{{ section.id }} .project-table__row-wrap.is-tapped .project-table__row {
+      color: var(--hover-text);
+    }
+  }
+</style>
+
+
+<section 
+  class="project-table" 
+  id="ProjectTable-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  style="
+    --bg-color: {{ section.settings.background_color }};
+    --text-color: {{ section.settings.text_color }};
+    --hover-bg: {{ section.settings.hover_bg_color }};
+    --hover-text: {{ section.settings.hover_text_color }};
+    --header-color: {{ section.settings.header_color }};
+    --transition-speed: {{ section.settings.transition_speed }}ms;
+    --row-padding: 0.3rem;
+    --mobile-row-padding: 0.35rem;
+    --horizontal-padding: {{ section.settings.horizontal_padding }}px;
+    --horizontal-padding-mobile: {{ section.settings.horizontal_padding_mobile }}px;
+    --section-padding-top: {{ section.settings.section_padding_top }}px;
+    --section-padding-bottom: {{ section.settings.section_padding_bottom }}px;
+    --font-size: {{ section.settings.font_size }}px;
+    --mobile-font-size: {{ section.settings.mobile_font_size }}px;
+    --header-font-size: {{ section.settings.header_font_size }}px;
+    --col1-width: {{ section.settings.col1_width }}%;
+    --col2-width: {{ section.settings.col2_width }}%;
+    --col3-width: {{ section.settings.col3_width }}%;
+  "
+>
+  <div class="project-table__container">
+    {% if section.settings.show_header %}
+      <div class="project-table__header-wrap">
+        <div class="project-table__header">
+          <span class="project-table__header-cell">{{ section.settings.header_client | default: 'Client' }}</span>
+          <span class="project-table__header-cell">{{ section.settings.header_year | default: 'Year' }}</span>
+          <span class="project-table__header-cell project-table__header-cell--services">{{ section.settings.header_services | default: 'Services' }}</span>
+        </div>
+      </div>
+    {% endif %}
+
+    <div class="project-table__rows">
+      {% for product in section.settings.products %}
+        {% liquid
+          assign client_name = product.title
+          assign year = product.metafields.custom.year | default: '—'
+          assign services = product.metafields.custom.services | default: '—'
+        %}
+        
+        <div class="project-table__row-wrap" data-row-index="{{ forloop.index0 }}">
+          <a href="{{ product.url }}" class="project-table__row" aria-label="View {{ client_name }} project">
+            <span class="project-table__cell project-table__cell--client">{{ client_name }}</span>
+            <span class="project-table__cell project-table__cell--year">{{ year }}</span>
+            <span class="project-table__cell project-table__cell--services">{{ services }}</span>
+          </a>
+        </div>
+      {% else %}
+        <p class="project-table__empty">No projects selected. Add products in the theme editor.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function() {
+    const section = document.getElementById('ProjectTable-{{ section.id }}');
+    if (!section) return;
+
+    const soundEnabled = {{ section.settings.enable_sound | json }};
+    const baseVolume = {{ section.settings.sound_volume }} / 100;
+    
+    // Sound configuration - Digital Aquatic · Depth Descent
+    // Dynamically computed: surface → abyss based on row position
+    // Works with any number of rows
+    const SURFACE_FREQ = 294;  // Hz — first row (bright, short)
+    const ABYSS_FREQ = 100;   // Hz — last row (dark, long)
+    const SURFACE_DUR = 0.040; // seconds
+    const ABYSS_DUR = 0.120;  // seconds
+
+    let audioContext = null;
+    let audioUnlocked = false;
+
+    // Create and unlock audio context
+    function initAudio() {
+      if (audioContext) {
+        if (audioContext.state === 'suspended') {
+          audioContext.resume().then(() => {
+            audioUnlocked = true;
+          }).catch(() => {});
+        }
+        return;
+      }
+      
+      try {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        if (audioContext.state === 'suspended') {
+          audioContext.resume().then(() => {
+            audioUnlocked = true;
+          }).catch(() => {});
+        } else {
+          audioUnlocked = true;
+        }
+        
+        // Play a silent sound to "warm up" the audio context
+        const silentOsc = audioContext.createOscillator();
+        const silentGain = audioContext.createGain();
+        silentGain.gain.value = 0;
+        silentOsc.connect(silentGain);
+        silentGain.connect(audioContext.destination);
+        silentOsc.start();
+        silentOsc.stop(audioContext.currentTime + 0.001);
+        
+      } catch (e) {
+        console.warn('Web Audio not supported');
+      }
+    }
+
+    function playSound(index, totalRows) {
+      if (!soundEnabled || !audioContext) return;
+      
+      if (audioContext.state === 'suspended') {
+        audioContext.resume();
+        return;
+      }
+
+      // Compute frequency and duration from row position
+      const t = totalRows <= 1 ? 0 : index / (totalRows - 1);
+      const freq = SURFACE_FREQ - t * (SURFACE_FREQ - ABYSS_FREQ);
+      const duration = SURFACE_DUR + t * (ABYSS_DUR - SURFACE_DUR);
+
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.frequency.value = freq;
+      oscillator.type = 'triangle';
+
+      const now = audioContext.currentTime;
+
+      gainNode.gain.setValueAtTime(baseVolume * 0.4, now);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      oscillator.start(now);
+      oscillator.stop(now + duration);
+    }
+
+    // Initialize audio context immediately (will be suspended until interaction)
+    initAudio();
+
+    // Try to unlock on ANY user interaction
+    const unlockEvents = ['click', 'touchstart', 'touchend', 'keydown', 'keyup', 'mousedown', 'scroll', 'wheel'];
+    
+    function tryUnlock() {
+      if (audioContext && audioContext.state === 'suspended') {
+        audioContext.resume().then(() => {
+          audioUnlocked = true;
+        }).catch(() => {});
+      }
+    }
+
+    unlockEvents.forEach(event => {
+      document.addEventListener(event, tryUnlock, { passive: true });
+      window.addEventListener(event, tryUnlock, { passive: true });
+    });
+
+    // Attach hover/focus listeners to rows
+    const rows = section.querySelectorAll('.project-table__row-wrap');
+    const totalRows = rows.length;
+    
+    rows.forEach((row, index) => {
+      let hasPlayed = false;
+
+      row.addEventListener('mouseenter', () => {
+        tryUnlock();
+        
+        if (!hasPlayed) {
+          playSound(index, totalRows);
+          hasPlayed = true;
+        }
+      });
+
+      row.addEventListener('mouseleave', () => {
+        hasPlayed = false;
+      });
+
+      const link = row.querySelector('.project-table__row');
+      if (link) {
+        link.addEventListener('focus', () => {
+          tryUnlock();
+          
+          if (!hasPlayed) {
+            playSound(index, totalRows);
+            hasPlayed = true;
+          }
+        });
+
+        link.addEventListener('blur', () => {
+          hasPlayed = false;
+        });
+      }
+
+      // Touch: show tap flash only on actual tap, not scroll
+      let touchMoved = false;
+
+      row.addEventListener('touchstart', () => {
+        touchMoved = false;
+        row.classList.add('is-tapped');
+      }, { passive: true });
+
+      row.addEventListener('touchmove', () => {
+        touchMoved = true;
+        row.classList.remove('is-tapped');
+      }, { passive: true });
+
+      row.addEventListener('touchend', () => {
+        if (!touchMoved) {
+          setTimeout(() => row.classList.remove('is-tapped'), 300);
+        } else {
+          row.classList.remove('is-tapped');
+        }
+      }, { passive: true });
+
+      row.addEventListener('touchcancel', () => {
+        row.classList.remove('is-tapped');
+      }, { passive: true });
+    });
+  })();
+</script>
+
+
+{% schema %}
+{
+  "name": "Project Table",
+  "tag": "section",
+  "class": "section-project-table",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "Projects",
+      "limit": 50
+    },
+    {
+      "type": "header",
+      "content": "Header Row"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_header",
+      "label": "Show header row",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "header_client",
+      "label": "Client column header",
+      "default": "Client"
+    },
+    {
+      "type": "text",
+      "id": "header_year",
+      "label": "Year column header",
+      "default": "Year"
+    },
+    {
+      "type": "text",
+      "id": "header_services",
+      "label": "Services column header",
+      "default": "Services"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "col1_width",
+      "label": "Client column width",
+      "min": 20,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "col2_width",
+      "label": "Year column width",
+      "min": 10,
+      "max": 30,
+      "step": 5,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "col3_width",
+      "label": "Services column width",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding",
+      "label": "Horizontal padding",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "horizontal_padding_mobile",
+      "label": "Mobile horizontal padding",
+      "min": 10,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Font size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "header_font_size",
+      "label": "Header font size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "header_color",
+      "label": "Header text color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "hover_bg_color",
+      "label": "Hover background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "hover_text_color",
+      "label": "Hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Transition speed",
+      "min": 100,
+      "max": 300,
+      "step": 25,
+      "unit": "ms",
+      "default": 150
+    },
+    {
+      "type": "header",
+      "content": "Sound"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sound",
+      "label": "Enable hover sound",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "sound_volume",
+      "label": "Sound volume",
+      "min": 10,
+      "max": 100,
+      "step": 10,
+      "unit": "%",
+      "default": 30
+    }
+  ],
+  "presets": [
+    {
+      "name": "Project Table"
+    }
+  ]
+}
+{% endschema %}

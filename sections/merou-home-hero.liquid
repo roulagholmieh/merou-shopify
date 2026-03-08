@@ -1,0 +1,225 @@
+{% comment %}
+  Merou Home Hero
+  - Static layout, content (logo + blocks) at bottom of viewport
+  - merou-sonar.js: mobile only — creates a draggable/flingable sub
+  - Desktop: merou-cursor.js handles the sub globally (no sonar needed)
+  
+  Z-index stacking:
+    2  hit zone           — catches touch for mobile sub drag
+    3  logo               — visual only, pointer-events:none
+    4  blocks (links)     — clickable, above hit zone
+    5  mobile sub canvas  — above everything (mobile only)
+{% endcomment %}
+
+{% liquid
+  assign image = settings.logo
+  if section.settings.inverse and settings.logo_inverse
+    assign image = settings.logo_inverse
+  endif
+%}
+
+<div class="merou-hero__bg section-background color-{{ section.settings.color_scheme }}"></div>
+
+<div
+  class="merou-hero__inner section section--full-width color-{{ section.settings.color_scheme }}"
+  style="--hero-gap: {{ section.settings.gap }}px;"
+  data-merou-sonar
+>
+  {%- comment -%} Sonar hit zone — full area, catches clicks/taps {%- endcomment -%}
+  <div class="merou-hero__sonar-hit" data-merou-sonar-hit></div>
+
+  {%- comment -%} Bottom stack wrapper {%- endcomment -%}
+  <div class="merou-hero__bottom">
+    <div
+      class="merou-hero__logo"
+      style="
+        --logo-pad-top: {{ section.settings.logo_padding_top }}px;
+        --logo-pad-bottom: {{ section.settings.logo_padding_bottom }}px;
+        --logo-pad-left: {{ section.settings.logo_padding_left }}px;
+        --logo-pad-right: {{ section.settings.logo_padding_right }}px;
+        --logo-pad-top-mobile: {{ section.settings.logo_padding_top_mobile }}px;
+        --logo-pad-bottom-mobile: {{ section.settings.logo_padding_bottom_mobile }}px;
+        --logo-pad-left-mobile: {{ section.settings.logo_padding_left_mobile }}px;
+        --logo-pad-right-mobile: {{ section.settings.logo_padding_right_mobile }}px;
+      "
+    >
+      {%- if image -%}
+        <div class="merou-hero__logo-wrapper">
+          {{
+            image
+            | image_url: width: 3840
+            | image_tag:
+              width: image.width,
+              height: image.height,
+              widths: '600, 832, 1200, 1600, 1920, 2560, 3840',
+              class: 'merou-hero__logo-img',
+              alt: shop.name,
+              loading: 'lazy',
+              sizes: '100vw'
+          }}
+        </div>
+      {%- else -%}
+        {% render 'jumbo-text', text: shop.name %}
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="merou-hero__blocks section--page-width">
+        {% content_for 'blocks' %}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<script src="{{ 'merou-sonar.js' | asset_url }}" defer></script>
+<script src="{{ 'merou-torch.js' | asset_url }}" defer></script>
+
+{% stylesheet %}
+  /* ── Hero layout (unchanged behavior) ── */
+
+  .merou-hero__bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .merou-hero__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    cursor: none;
+  }
+
+  .merou-hero__bottom {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--hero-gap);
+  }
+
+  /* Logo — z-index 6, always visible above torch darkness */
+  .merou-hero__logo {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    pointer-events: none;
+    position: relative;
+    z-index: 6;
+    padding-block-start: var(--logo-pad-top-mobile);
+    padding-block-end: var(--logo-pad-bottom-mobile);
+    padding-inline-start: var(--logo-pad-left-mobile);
+    padding-inline-end: var(--logo-pad-right-mobile);
+  }
+
+  @media(min-width: 750px) {
+    .merou-hero__logo {
+      padding-block-start: var(--logo-pad-top);
+      padding-block-end: var(--logo-pad-bottom);
+      padding-inline-start: var(--logo-pad-left);
+      padding-inline-end: var(--logo-pad-right);
+    }
+  }
+
+  .merou-hero__logo-wrapper {
+    width: 100%;
+    display: flex;
+  }
+
+  .merou-hero__logo-img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Blocks (links) — z-index 7, clickable, above everything */
+  .merou-hero__blocks {
+    width: 100%;
+    position: relative;
+    z-index: 7;
+  }
+
+  /* Hide default cursor on everything in the hero */
+  .merou-hero__inner,
+  .merou-hero__inner a,
+  .merou-hero__inner button,
+  .merou-hero__inner [role="button"] {
+    cursor: none;
+  }
+
+  /* ── Sonar layers (created by merou-sonar.js) ── */
+
+  /* Rings canvas — z-index 1, behind logo and blocks */
+  .merou-sonar__rings {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Mobile sub canvas — z-index 8, above everything */
+  .merou-sonar__sub {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 8;
+    pointer-events: none;
+  }
+
+  /* Hit zone — z-index 2, catches clicks */
+  .merou-hero__sonar-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    touch-action: none;
+    cursor: none;
+  }
+
+{% endstylesheet %}
+
+{% javascript %}
+  // No additional JS needed — merou-sonar.js handles everything
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Merou home hero",
+  "tag": "div",
+  "class": "section-wrapper",
+  "blocks": [
+    { "type": "_divider" },
+    { "type": "@app" },
+    { "type": "button" },
+    { "type": "group" },
+    { "type": "icon" },
+    { "type": "image" },
+    { "type": "text" },
+    { "type": "jumbo-text" },
+    { "type": "social-links" }
+  ],
+  "settings": [
+    { "type": "checkbox", "label": "Use inverse logo", "id": "inverse", "default": false },
+    { "type": "color_scheme", "id": "color_scheme", "label": "t:settings.color_scheme", "default": "scheme-1" },
+    { "type": "range", "id": "gap", "label": "Gap", "min": 0, "max": 100, "step": 1, "unit": "px", "default": 0 },
+
+    { "type": "header", "content": "Logo padding — Desktop" },
+    { "type":"range","id":"logo_padding_top","label":"Top","min":0,"max":100,"step":2,"unit":"px","default":0 },
+    { "type":"range","id":"logo_padding_bottom","label":"Bottom","min":0,"max":100,"step":2,"unit":"px","default":0 },
+    { "type":"range","id":"logo_padding_left","label":"Left","min":0,"max":100,"step":2,"unit":"px","default":0 },
+    { "type":"range","id":"logo_padding_right","label":"Right","min":0,"max":100,"step":2,"unit":"px","default":0 },
+
+    { "type": "header", "content": "Logo padding — Mobile" },
+    { "type":"range","id":"logo_padding_top_mobile","label":"Top","min":0,"max":100,"step":2,"unit":"px","default":0 },
+    { "type":"range","id":"logo_padding_bottom_mobile","label":"Bottom","min":0,"max":100,"step":2,"unit":"px","default":0 },
+    { "type":"range","id":"logo_padding_left_mobile","label":"Left","min":0,"max":100,"step":2,"unit":"px","default":0 },
+    { "type":"range","id":"logo_padding_right_mobile","label":"Right","min":0,"max":100,"step":2,"unit":"px","default":0 }
+  ],
+  "presets": [
+    { "name": "Merou home hero" }
+  ]
+}
+{% endschema %}

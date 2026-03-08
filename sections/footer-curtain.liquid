@@ -1,0 +1,331 @@
+{% comment %}
+  Footer Curtain
+  ----------------------
+  Store logo at full width + blocks, with a curtain reveal effect.
+  Uses position:fixed + spacer pattern.
+  Place as the FIRST section in your footer group.
+{% endcomment %}
+
+{% liquid
+  assign image = settings.logo
+  if section.settings.inverse and settings.logo_inverse
+    assign image = settings.logo_inverse
+  endif
+%}
+
+<div class="footer-curtain__bg section-background color-{{ section.settings.color_scheme }}"></div>
+
+<div
+  class="footer-curtain__inner section section--full-width color-{{ section.settings.color_scheme }}"
+  style="--curtain-gap: {{ section.settings.gap }}px;"
+>
+  <div
+    class="footer-curtain__logo"
+    style="
+      --logo-pad-top: {{ section.settings.logo_padding_top }}px;
+      --logo-pad-bottom: {{ section.settings.logo_padding_bottom }}px;
+      --logo-pad-left: {{ section.settings.logo_padding_left }}px;
+      --logo-pad-right: {{ section.settings.logo_padding_right }}px;
+      --logo-pad-top-mobile: {{ section.settings.logo_padding_top_mobile }}px;
+      --logo-pad-bottom-mobile: {{ section.settings.logo_padding_bottom_mobile }}px;
+      --logo-pad-left-mobile: {{ section.settings.logo_padding_left_mobile }}px;
+      --logo-pad-right-mobile: {{ section.settings.logo_padding_right_mobile }}px;
+    "
+  >
+    {%- if image -%}
+      <div class="footer-curtain__logo-wrapper">
+        {{
+          image
+          | image_url: width: 3840
+          | image_tag:
+            width: image.width,
+            height: image.height,
+            widths: '600, 832, 1200, 1600, 1920, 2560, 3840',
+            class: 'footer-curtain__logo-img',
+            alt: shop.name,
+            loading: 'lazy',
+            sizes: '100vw'
+        }}
+      </div>
+    {%- else -%}
+      {% render 'jumbo-text', text: shop.name %}
+    {%- endif -%}
+  </div>
+
+  {%- if section.blocks.size > 0 -%}
+    <div class="footer-curtain__blocks section--page-width">
+      {% content_for 'blocks' %}
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  /* ===== Footer Curtain — Fixed Reveal ===== */
+
+  .footer-curtain-spacer {
+    display: block;
+    pointer-events: none;
+  }
+
+  body:has(.footer-curtain__bg) footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    pointer-events: auto;
+  }
+
+  body:has(.footer-curtain__bg) .content-for-layout {
+    position: relative;
+    z-index: 2;
+  }
+
+  body:has(.footer-curtain__bg) .content-for-layout::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-background, #000);
+  }
+
+  body:has(.footer-curtain__bg) .content-for-layout ~ *:not(footer) {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* No min-height — footer is only as tall as its content */
+  .shopify-section:has(.footer-curtain__bg) {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .footer-curtain__bg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .footer-curtain__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 1;
+    gap: var(--curtain-gap);
+  }
+
+  .footer-curtain__logo {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    padding-block-start: var(--logo-pad-top-mobile);
+    padding-block-end: var(--logo-pad-bottom-mobile);
+    padding-inline-start: var(--logo-pad-left-mobile);
+    padding-inline-end: var(--logo-pad-right-mobile);
+  }
+
+  @media screen and (min-width: 750px) {
+    .footer-curtain__logo {
+      padding-block-start: var(--logo-pad-top);
+      padding-block-end: var(--logo-pad-bottom);
+      padding-inline-start: var(--logo-pad-left);
+      padding-inline-end: var(--logo-pad-right);
+    }
+  }
+
+  .footer-curtain__logo-wrapper {
+    display: flex;
+    width: 100%;
+  }
+
+  .footer-curtain__logo-img {
+    object-fit: contain;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .footer-curtain__blocks {
+    width: 100%;
+  }
+
+  @media screen and (max-width: 749px) {
+    .footer-curtain__blocks--padded {
+      padding-inline: 16px;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  (function () {
+    var footer = document.querySelector('footer');
+    if (!footer) return;
+
+    var spacer = document.createElement('div');
+    spacer.className = 'footer-curtain-spacer';
+    footer.parentNode.insertBefore(spacer, footer);
+
+    function update() {
+      spacer.style.height = footer.offsetHeight + 'px';
+    }
+
+    update();
+    window.addEventListener('load', update);
+    window.addEventListener('resize', update);
+
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(update).observe(footer);
+    }
+  })();
+</script>
+
+{% if template.name == 'product' and template.suffix == nil %}
+  <style>
+    @media (max-width: 749px) {
+      .shopify-section:has(.footer-curtain__bg) {
+        padding-bottom: 60px !important;
+      }
+    }
+  </style>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Footer curtain",
+  "tag": "div",
+  "class": "section-wrapper",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "blocks": [
+    { "type": "_divider" },
+    { "type": "@app" },
+    { "type": "button" },
+    { "type": "group" },
+    { "type": "icon" },
+    { "type": "image" },
+    { "type": "text" },
+    { "type": "jumbo-text" },
+    { "type": "social-links" }
+  ],
+  "settings": [
+    {
+      "type": "checkbox",
+      "label": "Use inverse logo",
+      "id": "inverse",
+      "default": false
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:settings.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Logo padding — Desktop"
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_top",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_bottom",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_left",
+      "label": "Left",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_right",
+      "label": "Right",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Logo padding — Mobile"
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_top_mobile",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_bottom_mobile",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_left_mobile",
+      "label": "Left",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "logo_padding_right_mobile",
+      "label": "Right",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer curtain",
+      "category": "t:categories.footer"
+    }
+  ]
+}
+{% endschema %}

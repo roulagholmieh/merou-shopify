@@ -1,0 +1,814 @@
+{% comment %}
+  Custom Contact Form - Mérou Studio
+  Restructured to match section.liquid pattern exactly
+{% endcomment %}
+
+{% capture children %}
+  <div class="contact-form-inner">
+    <div class="contact-form-container">
+      <!-- Left column: Form text -->
+      <div class="contact-form__text-column">
+        <div class="contact-form__text-content">
+          {{ section.settings.form_text }}
+        </div>
+      </div>
+
+      <!-- Right column: Form -->
+      <div class="contact-form__form-column">
+      <form id="contact-form-{{ section.id }}" class="contact-form" method="POST" action="/contact">
+        <!-- Full Name -->
+        <div class="form-field">
+          <label for="full-name-{{ section.id }}" class="form-label">Full Name *</label>
+          <input type="text" id="full-name-{{ section.id }}" name="contact[full_name]" class="form-input" placeholder="Your full name" required />
+        </div>
+
+        <!-- Email -->
+        <div class="form-field">
+          <label for="email-{{ section.id }}" class="form-label">Email *</label>
+          <input type="email" id="email-{{ section.id }}" name="contact[email]" class="form-input" placeholder="your@email.com" required />
+        </div>
+
+        <!-- Phone -->
+        <div class="form-field">
+          <label for="phone-{{ section.id }}" class="form-label">Phone</label>
+          <input type="tel" id="phone-{{ section.id }}" name="contact[phone]" class="form-input" placeholder="+1 (555) 000-0000" />
+        </div>
+
+        <!-- Project Name -->
+        <div class="form-field">
+          <label for="project-name-{{ section.id }}" class="form-label">Project name</label>
+          <input type="text" id="project-name-{{ section.id }}" name="contact[project_name]" class="form-input" placeholder="What's your project called?" />
+        </div>
+
+        <!-- Project Location -->
+        <div class="form-field">
+          <label for="project-location-{{ section.id }}" class="form-label">Location</label>
+          <input type="text" id="project-location-{{ section.id }}" name="contact[project_location]" class="form-input" placeholder="City, Country" />
+        </div>
+
+        <!-- What are you looking for? (merged Type + Scope) -->
+        <div class="form-field">
+          <label class="form-label">What are you looking for?</label>
+          <div class="checkbox-group">
+            <div class="checkbox-item">
+              <input type="checkbox" id="scope-full-{{ section.id }}" name="contact[scope]" value="Strategy and Scoping" data-category="scope" />
+              <label for="scope-full-{{ section.id }}">Strategy & Scoping</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="scope-full-{{ section.id }}" name="contact[scope]" value="Website Design & Development" data-category="scope" />
+              <label for="scope-full-{{ section.id }}">Website Design & Development</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="scope-dev-{{ section.id }}" name="contact[scope]" value="Website Development Only" data-category="scope" />
+              <label for="scope-dev-{{ section.id }}">Website Development Only</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="scope-design-{{ section.id }}" name="contact[scope]" value="UX/UI Design Only" data-category="scope" />
+              <label for="scope-design-{{ section.id }}">UX/UI Design Only</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="scope-app-{{ section.id }}" name="contact[scope]" value="Mobile Application" data-category="scope" />
+              <label for="scope-app-{{ section.id }}">Mobile Application</label>
+            </div>
+            <div class="checkbox-item">
+              <input type="checkbox" id="scope-other-{{ section.id }}" name="contact[scope]" value="Other" data-category="scope" data-other="true" />
+              <label for="scope-other-{{ section.id }}">Other</label>
+            </div>
+          </div>
+          <div id="scope-other-input-{{ section.id }}" class="conditional-input" style="display: none;">
+            <label for="scope-other-text-{{ section.id }}" class="conditional-input-label">Please specify:</label>
+            <input type="text" id="scope-other-text-{{ section.id }}" name="contact[scope_other]" class="form-input" placeholder="Tell us what you need" />
+          </div>
+        </div>
+
+        <!-- Existing Website -->
+        <div class="form-field">
+          <label class="form-label">Do you have an existing website?</label>
+          <div class="radio-group">
+            <div class="radio-item">
+              <input type="radio" id="existing-yes-{{ section.id }}" name="contact[existing_website]" value="Yes" />
+              <label for="existing-yes-{{ section.id }}">Yes</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="existing-no-{{ section.id }}" name="contact[existing_website]" value="No" />
+              <label for="existing-no-{{ section.id }}">No</label>
+            </div>
+          </div>
+          <div id="website-url-input-{{ section.id }}" class="conditional-input" style="display: none;">
+            <label for="website-url-{{ section.id }}" class="conditional-input-label">Website URL:</label>
+            <input type="url" id="website-url-{{ section.id }}" name="contact[website_url]" class="form-input" placeholder="https://example.com" />
+          </div>
+        </div>
+
+        <!-- Branding Ready -->
+        <div class="form-field">
+          <label class="form-label">Do you have branding ready?</label>
+          <div class="radio-group">
+            <div class="radio-item">
+              <input type="radio" id="branding-yes-{{ section.id }}" name="contact[branding_ready]" value="Yes, fully prepared" />
+              <label for="branding-yes-{{ section.id }}">Yes, fully prepared</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="branding-partial-{{ section.id }}" name="contact[branding_ready]" value="Partially ready" />
+              <label for="branding-partial-{{ section.id }}">Partially ready</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="branding-help-{{ section.id }}" name="contact[branding_ready]" value="Need help" />
+              <label for="branding-help-{{ section.id }}">Need help — I'll need a recommendation</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Content Ready -->
+        <div class="form-field">
+          <label class="form-label">Do you have content ready?</label>
+          <div class="radio-group">
+            <div class="radio-item">
+              <input type="radio" id="content-yes-{{ section.id }}" name="contact[content_ready]" value="Yes, fully prepared" />
+              <label for="content-yes-{{ section.id }}">Yes, fully prepared</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="content-partial-{{ section.id }}" name="contact[content_ready]" value="Partially ready" />
+              <label for="content-partial-{{ section.id }}">Partially ready</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="content-help-{{ section.id }}" name="contact[content_ready]" value="No — I'll need help scoping it" />
+              <label for="content-help-{{ section.id }}">No — I'll need help scoping it</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="form-field">
+          <label class="form-label">What's your ideal timeline?</label>
+          <div class="radio-group">
+            <div class="radio-item">
+              <input type="radio" id="timeline-asap-{{ section.id }}" name="contact[timeline]" value="ASAP / Within 1 month" />
+              <label for="timeline-asap-{{ section.id }}">ASAP / Within 1 month</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="timeline-quarter-{{ section.id }}" name="contact[timeline]" value="Within 3 months" />
+              <label for="timeline-quarter-{{ section.id }}">Within 3 months</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="timeline-flexible-{{ section.id }}" name="contact[timeline]" value="Flexible" />
+              <label for="timeline-flexible-{{ section.id }}">Flexible</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- How They Heard About Us -->
+        <div class="form-field">
+          <label class="form-label">How did you hear about us?</label>
+          <div class="radio-group">
+            <div class="radio-item">
+              <input type="radio" id="heard-search-{{ section.id }}" name="contact[heard_from]" value="Search Engine" />
+              <label for="heard-search-{{ section.id }}">Search Engine</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="heard-referral-{{ section.id }}" name="contact[heard_from]" value="Referral" />
+              <label for="heard-referral-{{ section.id }}">Referral</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="heard-social-{{ section.id }}" name="contact[heard_from]" value="Social Media" />
+              <label for="heard-social-{{ section.id }}">Social Media</label>
+            </div>
+            <div class="radio-item">
+              <input type="radio" id="heard-other-{{ section.id }}" name="contact[heard_from]" value="Other" />
+              <label for="heard-other-{{ section.id }}">Other</label>
+            </div>
+          </div>
+          <div id="referral-name-input-{{ section.id }}" class="conditional-input" style="display: none;">
+            <label for="referral-name-{{ section.id }}" class="conditional-input-label">Who referred you?</label>
+            <input type="text" id="referral-name-{{ section.id }}" name="contact[referral_name]" class="form-input" placeholder="Name or company" />
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="form-field">
+          <label for="message-{{ section.id }}" class="form-label">Tell us about your project *</label>
+          <textarea id="message-{{ section.id }}" name="contact[message]" class="form-textarea" placeholder="Share your vision and goals..." required></textarea>
+        </div>
+
+        <!-- Hidden field for compiled body -->
+        <input type="hidden" id="compiled-body-{{ section.id }}" name="contact[body]" />
+
+        <!-- Submit button -->
+        <div class="form-field">
+          <button type="submit" class="btn-submit button">{{ section.settings.submit_button_text }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+<style>
+  .contact-form-inner {
+    width: 100%;
+  }
+
+  .contact-form-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 120px;
+    width: 100%;
+  }
+
+  .contact-form__text-column {
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    line-height: 1.6;
+    color: {{ section.settings.text_color }};
+  }
+
+  .contact-form {
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .form-field {
+    margin-bottom: 30px;
+  }
+
+  .form-label {
+    display: block;
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    font-weight: 500;
+    color: {{ section.settings.text_color }};
+    margin-bottom: 8px;
+  }
+
+  .form-label-hint {
+    font-size: 14px;
+    opacity: 0.6;
+    font-weight: 400;
+    margin-left: 5px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid {{ section.settings.border_color }};
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    padding: 8px 0;
+    outline: none;
+    color: {{ section.settings.text_color }};
+    transition: border-color 0.3s ease;
+  }
+
+  .form-textarea {
+    width: 100%;
+    background: transparent;
+    border: 1px solid {{ section.settings.border_color }};
+    border-radius: 4px;
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    padding: 10px;
+    outline: none;
+    color: {{ section.settings.text_color }};
+    transition: border-color 0.3s ease;
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.6;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus {
+    border-color: {{ section.settings.text_color }};
+  }
+
+  .form-input::placeholder,
+  .form-textarea::placeholder {
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: {{ section.settings.border_color }};
+    opacity: 0.5;
+  }
+
+  /* Radio buttons */
+  .radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .radio-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .radio-item input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid {{ section.settings.border_color }};
+    border-radius: 50%;
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    margin: 0;
+    transition: all 0.2s ease;
+  }
+
+  .radio-item input[type="radio"]:checked {
+    background-color: {{ section.settings.text_color }};
+    border-color: {{ section.settings.text_color }};
+  }
+
+  .radio-item input[type="radio"]:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .radio-item input[type="radio"]:disabled + label {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .radio-item label {
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    font-weight: 400;
+    cursor: pointer;
+    margin: 0;
+    color: {{ section.settings.text_color }};
+  }
+
+  /* Checkboxes */
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .checkbox-item input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid {{ section.settings.border_color }};
+    border-radius: 50%;
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    margin: 0;
+    transition: all 0.2s ease;
+  }
+
+  .checkbox-item input[type="checkbox"]:checked {
+    background-color: {{ section.settings.text_color }};
+    border-color: {{ section.settings.text_color }};
+  }
+
+  .checkbox-item input[type="checkbox"]:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .checkbox-item input[type="checkbox"]:disabled + label {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .checkbox-item label {
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    font-weight: 400;
+    cursor: pointer;
+    margin: 0;
+    color: {{ section.settings.text_color }};
+  }
+
+  .checkbox-item input[type="checkbox"]:checked::after,
+.radio-item input[type="radio"]:checked::after {
+  display: none;
+}
+
+  /* Conditional inputs */
+  .conditional-input {
+    margin-top: 15px;
+  }
+
+  .conditional-input-label {
+    display: block;
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: {{ section.settings.font_size_desktop }}px;
+    font-weight: 500;
+    color: {{ section.settings.text_color }};
+    margin-bottom: 8px;
+  }
+
+  /* Form status messages */
+  .form-status {
+    font-family: 'PP Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 20px;
+    margin-bottom: 30px;
+    border-radius: 4px;
+  }
+
+  .form-status--error {
+    background-color: #f8d7da;
+    border: 1px solid #dc3545;
+    color: #721c24;
+  }
+
+  .form-success-message {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .form-success-message h2 {
+    color: {{ section.settings.text_color }};
+  }
+
+  .field-error {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 5px;
+  }
+
+  .input-error {
+    border-color: #dc3545 !important;
+  }
+
+  /* Mobile responsiveness */
+  @media screen and (max-width: 749px) {
+    .contact-form-container {
+      grid-template-columns: 1fr;
+      gap: 60px;
+    }
+
+    .form-input,
+    .form-textarea {
+      font-size: {{ section.settings.font_size_mobile }}px;
+    }
+
+    .form-label,
+    .conditional-input-label {
+      font-size: {{ section.settings.font_size_mobile }}px;
+    }
+
+    .contact-form__text-column {
+      font-size: {{ section.settings.font_size_mobile }}px;
+    }
+
+    .radio-item label,
+    .checkbox-item label {
+      font-size: {{ section.settings.font_size_mobile }}px;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('contact-form-{{ section.id }}');
+    if (!form) return;
+
+    const scopeOtherCheckbox = form.querySelector('input[id="scope-other-{{ section.id }}"]');
+    const scopeOtherInputContainer = document.getElementById('scope-other-input-{{ section.id }}');
+    const scopeOtherInput = form.querySelector('input[id="scope-other-text-{{ section.id }}"]');
+
+    const websiteYesRadio = form.querySelector('input[id="existing-yes-{{ section.id }}"]');
+    const websiteRedesignRadio = form.querySelector('input[id="existing-redesign-{{ section.id }}"]');
+    const websiteUrlInputContainer = document.getElementById('website-url-input-{{ section.id }}');
+    const websiteUrlInput = form.querySelector('input[id="website-url-{{ section.id }}"]');
+
+    const referralRadio = form.querySelector('input[id="heard-referral-{{ section.id }}"]');
+    const referralNameInputContainer = document.getElementById('referral-name-input-{{ section.id }}');
+    const referralNameInput = form.querySelector('input[id="referral-name-{{ section.id }}"]');
+
+    // Handle website URL conditional display
+    if (websiteYesRadio || websiteRedesignRadio) {
+      const allRadios = form.querySelectorAll('input[name="contact[existing_website]"]');
+      allRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+          if (this.value === 'Yes' || this.value === 'Redesigning') {
+            websiteUrlInputContainer.style.display = 'block';
+            if (websiteUrlInput) websiteUrlInput.focus();
+          } else {
+            websiteUrlInputContainer.style.display = 'none';
+            if (websiteUrlInput) {
+              websiteUrlInput.value = '';
+              websiteUrlInput.classList.remove('input-error');
+            }
+          }
+        });
+      });
+    }
+
+    // Handle referral name conditional display
+    if (referralRadio) {
+      const allRadios = form.querySelectorAll('input[name="contact[heard_from]"]');
+      allRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+          if (this.value === 'Referral') {
+            referralNameInputContainer.style.display = 'block';
+            if (referralNameInput) referralNameInput.focus();
+          } else {
+            referralNameInputContainer.style.display = 'none';
+            if (referralNameInput) {
+              referralNameInput.value = '';
+              referralNameInput.classList.remove('input-error');
+            }
+          }
+        });
+      });
+    }
+
+    // Handle "Other" checkbox for scope/what are you looking for
+    if (scopeOtherCheckbox && scopeOtherInputContainer) {
+      scopeOtherCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+          scopeOtherInputContainer.style.display = 'block';
+          if (scopeOtherInput) scopeOtherInput.focus();
+        } else {
+          scopeOtherInputContainer.style.display = 'none';
+          if (scopeOtherInput) {
+            scopeOtherInput.value = '';
+            scopeOtherInput.classList.remove('input-error');
+          }
+        }
+      });
+    }
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+      // Remove existing errors
+      const existingErrors = form.querySelectorAll('.field-error');
+      existingErrors.forEach(err => err.remove());
+      
+      // Clear error styling
+      if (scopeOtherInput) scopeOtherInput.classList.remove('input-error');
+      if (scopeOtherCheckbox && scopeOtherCheckbox.checked && scopeOtherInput && scopeOtherInput.value.trim() === '') {
+        e.preventDefault();
+        scopeOtherInput.classList.add('input-error');
+        const field = scopeOtherCheckbox.closest('.form-field');
+        showError(field, 'Please specify your scope of work');
+        scopeOtherInput.focus();
+        return;
+      }
+
+      // Compile all form data
+      const fullName = form.querySelector('#full-name-{{ section.id }}').value;
+      const email = form.querySelector('#email-{{ section.id }}').value;
+      const phone = form.querySelector('#phone-{{ section.id }}').value;
+      const projectName = form.querySelector('#project-name-{{ section.id }}').value;
+      const projectLocation = form.querySelector('#project-location-{{ section.id }}').value;
+      const message = form.querySelector('#message-{{ section.id }}').value;
+
+      // Get scope / what are you looking for (checkboxes)
+      const scopeCheckboxes = form.querySelectorAll('input[data-category="scope"]');
+      const selectedScopes = [];
+      scopeCheckboxes.forEach(cb => {
+        if (cb.checked) {
+          if (cb.dataset.other === 'true' && scopeOtherInput && scopeOtherInput.value.trim()) {
+            selectedScopes.push('Other: ' + scopeOtherInput.value.trim());
+          } else if (cb.dataset.other !== 'true') {
+            selectedScopes.push(cb.value);
+          }
+        }
+      });
+      const scopeOfWork = selectedScopes.length > 0 ? selectedScopes.join(', ') : 'Not specified';
+
+      // Get existing website
+      const existingWebsiteRadio = form.querySelector('input[name="contact[existing_website]"]:checked');
+      let existingWebsite = existingWebsiteRadio ? existingWebsiteRadio.value : 'Not specified';
+      if (websiteUrlInput && websiteUrlInput.value.trim()) {
+        existingWebsite += ` (${websiteUrlInput.value.trim()})`;
+      }
+
+      // Get branding ready
+      const brandingRadio = form.querySelector('input[name="contact[branding_ready]"]:checked');
+      const brandingReady = brandingRadio ? brandingRadio.value : 'Not specified';
+
+      // Get content ready
+      const contentRadio = form.querySelector('input[name="contact[content_ready]"]:checked');
+      const contentReady = contentRadio ? contentRadio.value : 'Not specified';
+
+      // Get timeline
+      const timelineRadio = form.querySelector('input[name="contact[timeline]"]:checked');
+      const timeline = timelineRadio ? timelineRadio.value : 'Not specified';
+
+      // Get heard from
+      const heardFromRadio = form.querySelector('input[name="contact[heard_from]"]:checked');
+      let heardFrom = heardFromRadio ? heardFromRadio.value : 'Not specified';
+      if (referralNameInput && referralNameInput.value.trim()) {
+        heardFrom += ` (${referralNameInput.value.trim()})`;
+      }
+
+      const bodyContent = `CONTACT FORM SUBMISSION
+
+Full Name: ${fullName}
+Email: ${email}
+Phone: ${phone}
+Project Name: ${projectName || 'Not provided'}
+Project Location: ${projectLocation || 'Not provided'}
+Looking For: ${scopeOfWork}
+Existing Website: ${existingWebsite}
+Branding Ready: ${brandingReady}
+Content Ready: ${contentReady}
+Ideal Timeline: ${timeline}
+How They Heard About Us: ${heardFrom}
+
+Message:
+${message}`;
+
+      form.querySelector('#compiled-body-{{ section.id }}').value = bodyContent;
+    });
+
+    function showError(container, message) {
+      const errorMsg = document.createElement('div');
+      errorMsg.className = 'field-error';
+      errorMsg.textContent = message;
+      container.appendChild(errorMsg);
+    }
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Custom Contact Form",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Height",
+      "options": [
+        {
+          "value": "",
+          "label": "Auto"
+        },
+        {
+          "value": "small",
+          "label": "Small"
+        },
+        {
+          "value": "medium",
+          "label": "Medium"
+        },
+        {
+          "value": "large",
+          "label": "Large"
+        },
+        {
+          "value": "custom",
+          "label": "Custom"
+        }
+      ],
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "section_height_custom",
+      "label": "Custom height",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 50,
+      "unit": "%",
+      "visible_if": "{{ section.settings.section_height == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 200,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border/Accent color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Form Text (Left Column)"
+    },
+    {
+      "type": "richtext",
+      "id": "form_text",
+      "label": "Form introduction text",
+      "default": "<p>Get in touch with us to discuss your project. We'll get back to you as soon as possible.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (Desktop)",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size (Mobile)",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "submit_button_text",
+      "label": "Submit button text",
+      "default": "Send"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom Contact Form"
+    }
+  ]
+}
+{% endschema %}

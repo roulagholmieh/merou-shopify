@@ -1,0 +1,110 @@
+<div class="product-back-bar">
+  <div class="product-back-bar__inner">
+
+ <a href="{{ collection.url | default: '/collections/digital' }}" 
+   class="product-back-bar__index">
+  <span class="product-back-bar__arrow">←</span>
+  index
+</a>
+
+    <span class="product-back-bar__title">
+      <span class="product-back-bar__dot"></span>
+      {{ product.title }}
+    </span>
+
+  </div>
+</div>
+
+{% stylesheet %}
+  .product-back-bar {
+    display: none;
+  }
+
+  @media screen and (max-width: 749px) {
+
+    
+    .product-back-bar {
+      display: block;
+      position: fixed !important;
+      bottom: 1rem;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: fit-content;
+      z-index: 9999;
+    }
+
+.product-back-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+
+  background: rgba(26, 26, 26, 0.85);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+
+  padding: 0.55rem 1.25rem;
+  border-radius: 999px;
+
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+    .product-back-bar__title {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .product-back-bar__dot {
+      width: 0.5em;
+      height: 0.5em;
+      border-radius: 50%;
+      background-color: #fff;
+      flex-shrink: 0;
+    }
+
+    .product-back-bar__index {
+      font-size: 0.8125rem;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .product-back-bar__index:hover {
+      color: #fff;
+    }
+  }
+
+  .product-back-bar__index {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem; /* adjust to taste */
+}
+
+.product-back-bar__arrow {
+  font-size: 0.9em;
+}
+
+  .shopify-section--product-back-bar,
+  .shopify-section:has(.product-back-bar) {
+    position: absolute !important;
+    height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Project Back Bar",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Project Back Bar"
+    }
+  ]
+}
+{% endschema %}
